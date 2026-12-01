@@ -9,10 +9,19 @@ class Enrollment extends Model
 {
     protected $fillable = [
         'student_id',
-        'form_id'
+        'form_id',
+        'year',
     ];
 
-    public function student():BelongsTo
+    protected static function booted(): void
+    {
+        // Default the enrollment year to the current year when not provided.
+        static::creating(function (Enrollment $enrollment) {
+            $enrollment->year ??= (int) now()->format('Y');
+        });
+    }
+
+    public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }

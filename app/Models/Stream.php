@@ -12,7 +12,7 @@ class Stream extends Model
         'abbreviation'
     ];
 
-    public function form(): HasMany
+    public function forms(): HasMany
     {
         return $this->hasMany(Form::class);
     }

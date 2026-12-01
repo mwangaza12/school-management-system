@@ -4,10 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log; // For debugging
 
-class FeeStructure extends Model {
+class FeeStructure extends Model
+{
     use HasFactory;
+
+    public const TERMS = ['Term 1', 'Term 2', 'Term 3'];
+
     protected $fillable = ['name', 'term', 'amount'];
 
+    protected $casts = [
+        'amount' => 'decimal:2',
+    ];
 }
