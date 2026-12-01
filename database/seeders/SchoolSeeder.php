@@ -170,20 +170,23 @@ class SchoolSeeder extends Seeder
             $batch = Student::factory()
                 ->count(10)
                 ->active()
-                ->sequence(fn ($sequence) => [
-                    // Unique, human-readable admission numbers e.g. 1/2026/001.
-                    'admission_number' => sprintf(
-                        '%d/%d/%03d',
-                        (int) explode('-', $formName)[0],
-                        self::CURRENT_YEAR,
-                        $streamNumber * 10 + $sequence['index'] + 1
-                    ),
-                ])
                 ->state(fn () => [
                     'form_id' => $forms[$formName]->id,
                     'admission_date' => self::CURRENT_YEAR . '-01-09',
                 ])
                 ->create();
+
+            // Assign unique, human-readable admission numbers e.g. 1/2026/001.
+            foreach ($batch as $index => $student) {
+                $student->update([
+                    'admission_number' => sprintf(
+                        '%d/%d/%03d',
+                        (int) explode('-', $formName)[0],
+                        self::CURRENT_YEAR,
+                        $streamNumber * 10 + $index + 1
+                    ),
+                ]);
+            }
 
             foreach ($batch as $student) {
                 Enrollment::firstOrCreate([
