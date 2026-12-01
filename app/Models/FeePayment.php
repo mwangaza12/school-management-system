@@ -10,6 +10,9 @@ class FeePayment extends Model
 {
     use HasFactory;
 
+    public const TERMS = ['Term 1', 'Term 2', 'Term 3'];
+    public const METHODS = ['Cash', 'Bank Transfer', 'M-Pesa', 'Cheque'];
+
     protected $fillable = [
         'student_id',
         'terms',
