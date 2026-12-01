@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Teacher extends Model
@@ -17,16 +16,21 @@ class Teacher extends Model
         'address',
         'phone_number',
         'gender',
-        'status',   
+        'status',
+    ];
+
+    protected $casts = [
+        'date_of_birth' => 'date',
+        'employment_date' => 'date',
     ];
 
     public function subjects(): BelongsToMany
     {
-        return $this->belongsToMany(Subject::class,'subject_teacher');
+        return $this->belongsToMany(Subject::class, 'subject_teacher')->withTimestamps();
     }
 
-    public function form(): BelongsTo
+    public function getFullNameAttribute(): string
     {
-        return $this->belongsTo(Form::class);
+        return trim("{$this->first_name} {$this->last_name}");
     }
 }

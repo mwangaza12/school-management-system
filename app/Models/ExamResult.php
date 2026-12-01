@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\KenyanGradingSystem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,13 +11,18 @@ class ExamResult extends Model
     protected $fillable = [
         'student_id',
         'exam_id',
-        'terms',
         'marks_obtained',
+        'grade',
     ];
 
-    public function form(): BelongsTo
+    protected static function booted(): void
     {
-        return $this->belongsTo(Form::class, 'form_id');
+        // Automated grade calculation based on the Kenyan (KNEC) grading system.
+        static::saving(function (ExamResult $result) {
+            $result->grade = KenyanGradingSystem::gradeFor(
+                $result->marks_obtained === null ? null : (float) $result->marks_obtained
+            );
+        });
     }
 
     public function exam(): BelongsTo
@@ -24,8 +30,21 @@ class ExamResult extends Model
         return $this->belongsTo(Exam::class);
     }
 
-    public function student():BelongsTo
+    public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * Grade colour used for badges across the UI.
+     */
+    public function gradeColor(): string
+    {
+        return match (true) {
+            in_array($this->grade, ['A', 'A-'], true) => 'success',
+            in_array($this->grade, ['B+', 'B', 'B-'], true) => 'info',
+            in_array($this->grade, ['C+', 'C', 'C-'], true) => 'warning',
+            default => 'danger',
+        };
     }
 }

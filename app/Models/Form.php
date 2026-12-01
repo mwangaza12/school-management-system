@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Form extends Model
 {
@@ -14,13 +13,21 @@ class Form extends Model
         'stream_id'
     ];
 
-    public function teacher(): HasOne
+    public function students(): HasMany
     {
-        return $this->hasOne(Teacher::class);
+        return $this->hasMany(Student::class);
     }
 
     public function stream(): BelongsTo
     {
-        return $this->BelongsTo(Stream::class);
+        return $this->belongsTo(Stream::class);
+    }
+
+    /**
+     * Human readable label, e.g. "Form 1 - Blue".
+     */
+    public function getLabelAttribute(): string
+    {
+        return "Form {$this->year}" . ($this->stream ? " - {$this->stream->name}" : '');
     }
 }
