@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Exam;
 use App\Models\Subject;
+use App\Support\Curriculum;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,13 +16,13 @@ class ExamFactory extends Factory
 
     public function definition(): array
     {
-        $form = fake()->randomElement(Exam::FORMS);
+        $level = fake()->randomElement(Curriculum::levels());
         $term = fake()->randomElement(Exam::TERMS);
 
         return [
             'subject_id' => Subject::factory(),
-            'exam_name' => "{$form} {$term} Assessment",
-            'form' => $form,
+            'exam_name' => Curriculum::label($level) . " {$term} Assessment",
+            'class_level' => $level,
             'term' => $term,
             'year' => (int) now()->format('Y'),
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Curriculum;
 use App\Support\KenyanGradingSystem;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,16 +13,25 @@ class Exam extends Model
 {
     use HasFactory;
 
-    public const FORMS = ['Form 1', 'Form 2', 'Form 3', 'Form 4'];
     public const TERMS = ['Term 1', 'Term 2', 'Term 3'];
 
     protected $fillable = [
         'subject_id',
         'exam_name',
-        'form',
+        'class_level',
         'term',
         'year'
     ];
+
+    /**
+     * CBE class label for the exam (e.g. "Grade 7 (Junior)").
+     */
+    public function getClassLabelAttribute(): string
+    {
+        return Curriculum::isValid($this->class_level)
+            ? Curriculum::label($this->class_level)
+            : (string) $this->class_level;
+    }
 
     public function subject(): BelongsTo
     {

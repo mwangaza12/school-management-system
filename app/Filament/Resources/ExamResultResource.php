@@ -34,11 +34,11 @@ class ExamResultResource extends Resource
                 Grid::make(2)
                     ->schema([
                         Select::make('form_id')
-                            ->label('Class (Form & Stream)')
+                            ->label('Class')
                             ->options(fn () => FormModel::with('stream')
                                 ->get()
-                                ->mapWithKeys(fn ($record) => [
-                                    $record->id => "Form {$record->year} - {$record->stream?->name}",
+                                ->mapWithKeys(fn (FormModel $record) => [
+                                    $record->id => $record->label,
                                 ])
                                 ->all())
                             ->searchable()

@@ -26,7 +26,7 @@ class EnrollmentResource extends Resource
                 Select::make('student_id')->relationship('student','first_name')
                 ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->first_name} {$record->last_name}"),
                 Select::make('form_id')->relationship('form','id')
-                ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->year} {$record->stream->name}")
+                ->getOptionLabelFromRecordUsing(fn ($record) => $record->label)
             ]);
     }
 
@@ -40,8 +40,8 @@ class EnrollmentResource extends Resource
                     ->sortable(),
 
                 TextColumn::make('form_id')
-                    ->label('Form')
-                    ->formatStateUsing(fn ($record) => "{$record->form?->year} {$record->form?->stream?->name}")
+                    ->label('Class')
+                    ->formatStateUsing(fn ($record) => $record->form?->label ?? 'Unassigned')
                     ->sortable(),
 
             ])

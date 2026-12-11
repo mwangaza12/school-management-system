@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Curriculum;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,8 +15,44 @@ class Form extends Model
 
     protected $fillable = [
         'year',
-        'stream_id'
+        'level',
+        'stream_id',
     ];
+
+    /* -----------------------------------------------------------------
+     |  CBE scopes (Primary / Junior / Senior school levels)
+     | -----------------------------------------------------------------
+     */
+
+    public function scopePrimary(Builder $query): Builder
+    {
+        return $query->whereIn('level', Curriculum::levelsForStage(Curriculum::STAGE_PRIMARY));
+    }
+
+    public function scopeJunior(Builder $query): Builder
+    {
+        return $query->whereIn('level', Curriculum::levelsForStage(Curriculum::STAGE_JUNIOR));
+    }
+
+    public function scopeSenior(Builder $query): Builder
+    {
+        return $query->whereIn('level', Curriculum::levelsForStage(Curriculum::STAGE_SENIOR));
+    }
+
+    public function isPrimary(): bool
+    {
+        return Curriculum::stage($this->level) === Curriculum::STAGE_PRIMARY;
+    }
+
+    public function isJunior(): bool
+    {
+        return Curriculum::stage($this->level) === Curriculum::STAGE_JUNIOR;
+    }
+
+    public function isSenior(): bool
+    {
+        return Curriculum::stage($this->level) === Curriculum::STAGE_SENIOR;
+    }
 
     public function students(): HasMany
     {
@@ -27,10 +65,25 @@ class Form extends Model
     }
 
     /**
-     * Human readable label, e.g. "Form 1 - Blue".
+     * Human readable label, e.g. "Grade 7 - Blue" (CBE) or
+     * "Form 1 - Blue" for legacy 8-4-4 classes without a CBE level yet.
      */
     public function getLabelAttribute(): string
     {
-        return "Form {$this->year}" . ($this->stream ? " - {$this->stream->name}" : '');
+        $class = Curriculum::isValid($this->level)
+            ? Curriculum::label($this->level)
+            : "Form {$this->year}";
+
+        return $class . ($this->stream ? " - {$this->stream->name}" : '');
+    }
+
+    /**
+     * Curriculum stage name: Primary / Junior School / Senior School.
+     */
+    public function getStageAttribute(): ?string
+    {
+        $stage = Curriculum::stage($this->level);
+
+        return $stage ? Curriculum::stageLabel($stage) : null;
     }
 }

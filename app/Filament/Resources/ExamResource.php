@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ExamResource\Pages;
 use App\Filament\Resources\ExamResource\RelationManagers;
 use App\Models\Exam;
+use App\Support\Curriculum;
 use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -34,13 +35,11 @@ class ExamResource extends Resource
                 ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->id}.  {$record->subject_code}")
                 ->required(),
                 TextInput::make('exam_name'),
-                Select::make('form')
-                ->options([
-                    'Form 1' => 'Form 1',
-                    'Form 2' => 'Form 2',
-                    'Form 3' => 'Form 3',
-                    'Form 4' => 'Form 4',
-                ]),
+                Select::make('class_level')
+                ->label('Class (CBE)')
+                ->options(Curriculum::options())
+                ->required()
+                ->native(false),
                 Select::make('term')
                 ->options([
                     'Term 1' => 'Term 1',
@@ -61,7 +60,9 @@ class ExamResource extends Resource
                 TextColumn::make('subject.subject_code')
                     ->label('Subject')
                     ->formatStateUsing(fn ($record) => "{$record->subject->subject_code}"),
-                TextColumn::make('form'),
+                TextColumn::make('class_label')
+                    ->label('Class')
+                    ->state(fn (Exam $record): string => $record->classLabel),
                 TextColumn::make('exam_name')
             ])
             ->filters([
