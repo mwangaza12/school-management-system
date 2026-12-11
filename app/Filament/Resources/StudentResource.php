@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\StudentResource\Pages;
+use App\Models\Form as FormModel;
 use App\Models\Student;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -46,8 +47,10 @@ class StudentResource extends Resource
                 TextInput::make('admission_number')
                     ->required(),
                 Select::make('form_id')
-                    ->relationship('form','year')
-                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->year} {$record->stream->name}")
+                    ->label('Class (CBE)')
+                    ->relationship('form', 'year')
+                    ->getOptionLabelFromRecordUsing(fn (FormModel $record) => $record->label)
+                    ->searchable()
                     ->preload()
                     ->required(),
                 Select::make('guardian_id')
@@ -90,10 +93,9 @@ class StudentResource extends Resource
                     ->sortable(),
                 TextColumn::make('admission_number')
                     ->searchable(),
-                TextColumn::make('form.year')
-                    ->label('Form')
-                    ->formatStateUsing(fn ($record) => "{$record->form->year}" . ($record->form->stream?->name ?? 'No Stream'))
-                    ->sortable(),                            
+                TextColumn::make('form.label')
+                    ->label('Class')
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy('form_id', $direction)),
                 TextColumn::make('admission_date')
                     ->date()
                     ->sortable(),

@@ -61,11 +61,30 @@ class SchoolSeeder extends Seeder
     {
         $forms = [];
 
+        // Legacy 8-4-4 classes (now mapped to CBE Junior/Senior levels).
         foreach ([1, 2, 3, 4] as $year) {
             foreach ($streams as $streamName => $stream) {
                 $forms["Form {$year} - {$streamName}"] = Form::firstOrCreate([
                     'year' => $year,
                     'stream_id' => $stream->id,
+                ], [
+                    'level' => Curriculum::fromLegacyFormYear($year),
+                ]);
+            }
+        }
+
+        // New CBE classes: Primary (Grade 4-6) and Junior (Grade 7-9) streams.
+        $cbeLevels = ['grade4', 'grade5', 'grade6', 'grade7', 'grade8', 'grade9'];
+
+        foreach ($cbeLevels as $level) {
+            foreach ($streams as $streamName => $stream) {
+                $label = Curriculum::label($level);
+
+                $forms["{$label} - {$streamName}"] = Form::firstOrCreate([
+                    'level' => $level,
+                    'stream_id' => $stream->id,
+                ], [
+                    'year' => Curriculum::legacyFormYearFor($level),
                 ]);
             }
         }
@@ -213,11 +232,16 @@ class SchoolSeeder extends Seeder
     private function seedExamsAndResults(array $subjects, array $forms, array $students): void
     {
         $coreSubjects = ['MAT', 'ENG', 'KIS'];
-        $optionalByForm = [
-            1 => ['BIO', 'CHE', 'PHY', 'HGE', 'GEO', 'CRE'],
-            2 => ['BIO', 'CHE', 'PHY', 'GEO', 'BST', 'AGR'],
-            3 => ['BIO', 'PHY', 'HGE', 'CRE', 'IRE', 'PMT'],
-            4 => ['CHE', 'BIO', 'PHY', 'GEO', 'BST', 'AGR'],
+
+        // Optional subjects keyed by CBE level (legacy Form 1..4 map onto
+        // grade7/8/9/12 via the Curriculum class).
+        $optionalByLevel = [
+            'grade7'  => ['BIO', 'CHE', 'PHY', 'HGE', 'GEO', 'CRE'],
+            'grade8'  => ['BIO', 'CHE', 'PHY', 'GEO', 'BST', 'AGR'],
+            'grade9'  => ['BIO', 'PHY', 'HGE', 'CRE', 'IRE', 'PMT'],
+            'grade12' => ['CHE', 'BIO', 'PHY', 'GEO', 'BST', 'AGR'],
+            // Lower primary/junior levels sit for core activities only.
+            'default' => ['CRE', 'PMT'],
         ];
 
         foreach ($forms as $formName => $form) {
@@ -229,18 +253,18 @@ class SchoolSeeder extends Seeder
 
             $examSubjects = array_merge(
                 $coreSubjects,
-                array_slice($optionalByForm[$form->year] ?? [], 0, 4)
+                array_slice($optionalByLevel[$form->level] ?? $optionalByLevel['default'], 0, 4)
             );
 
             foreach ($examSubjects as $code) {
                 $exam = Exam::firstOrCreate(
                     [
                         'subject_id' => $subjects[$code]->id,
-                        'form' => "Form {$form->year}",
+                        'class_level' => $form->level,
                         'term' => self::CURRENT_TERM,
                         'year' => self::CURRENT_YEAR,
                     ],
-                    ['exam_name' => "Form {$form->year} {$subjects[$code]->subject_name} " . self::CURRENT_TERM . ' Exams']
+                    ['exam_name' => "{$form->label} {$subjects[$code]->subject_name} " . self::CURRENT_TERM . ' Exams']
                 );
 
                 foreach ($formStudents as $student) {
