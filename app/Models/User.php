@@ -3,7 +3,10 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\School;
+use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,7 +24,29 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'school_id',
+        'is_super_admin',
     ];
+
+    /**
+     * The school (tenant) this user administers. Null for super admins.
+     */
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    /**
+     * Active tenant for this request — a super admin may switch schools.
+     */
+    public function activeSchool(): ?School
+    {
+        if ($this->is_super_admin) {
+            return TenantContext::current();
+        }
+
+        return $this->school ?? TenantContext::current();
+    }
 
     /**
      * The attributes that should be hidden for serialization.
