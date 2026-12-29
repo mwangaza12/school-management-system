@@ -13,6 +13,8 @@ use App\Models\Stream;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Support\Curriculum;
+use App\Support\TenantContext;
 use Illuminate\Database\Seeder;
 
 class SchoolSeeder extends Seeder
@@ -21,7 +23,9 @@ class SchoolSeeder extends Seeder
     private const CURRENT_YEAR = 2026;
 
     /**
-     * Seed a realistic dataset for the whole school.
+     * Seed a realistic dataset for the active tenant school only.
+     * Classes are restricted to the school's CBE stage (Primary, Junior or
+     * Senior) — the core SaaS rule that keeps tenants separate.
      */
     public function run(): void
     {
@@ -52,31 +56,41 @@ class SchoolSeeder extends Seeder
     }
 
     /**
-     * One class per form per stream, e.g. Form 1 - Blue ... Form 4 - Yellow.
+     * One class per level per stream — but ONLY levels belonging to this
+     * tenant school's CBE stage. A primary school never gets JSS classes,
+     * a senior school never gets Grades 1-6, etc.
      *
      * @param  array<string, Stream>  $streams
-     * @return array<string, Form>    keyed by "Form {year} - {stream}"
+     * @return array<string, Form>    keyed by "{Class label} - {stream}"
      */
     private function seedForms(array $streams): array
     {
         $forms = [];
+        $stage = TenantContext::current()?->stage ?? Curriculum::STAGE_SENIOR;
 
-        // Legacy 8-4-4 classes (now mapped to CBE Junior/Senior levels).
-        foreach ([1, 2, 3, 4] as $year) {
-            foreach ($streams as $streamName => $stream) {
-                $forms["Form {$year} - {$streamName}"] = Form::firstOrCreate([
-                    'year' => $year,
-                    'stream_id' => $stream->id,
-                ], [
-                    'level' => Curriculum::fromLegacyFormYear($year),
-                ]);
+        // Levels this school is allowed to run, per its stage.
+        $levels = match ($stage) {
+            Curriculum::STAGE_PRIMARY => ['grade4', 'grade5', 'grade6'],
+            Curriculum::STAGE_JUNIOR  => ['grade7', 'grade8', 'grade9'],
+            default                   => ['grade10', 'grade11', 'grade12'],
+        };
+
+        // Senior schools also carry the legacy 8-4-4 Form 1..4 history,
+        // mapped onto their CBE equivalents.
+        if ($stage === Curriculum::STAGE_SENIOR) {
+            foreach ([1, 2, 3, 4] as $year) {
+                foreach ($streams as $streamName => $stream) {
+                    $forms["Form {$year} - {$streamName}"] = Form::firstOrCreate([
+                        'year' => $year,
+                        'stream_id' => $stream->id,
+                    ], [
+                        'level' => Curriculum::fromLegacyFormYear($year),
+                    ]);
+                }
             }
         }
 
-        // New CBE classes: Primary (Grade 4-6) and Junior (Grade 7-9) streams.
-        $cbeLevels = ['grade4', 'grade5', 'grade6', 'grade7', 'grade8', 'grade9'];
-
-        foreach ($cbeLevels as $level) {
+        foreach ($levels as $level) {
             foreach ($streams as $streamName => $stream) {
                 $label = Curriculum::label($level);
 

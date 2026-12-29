@@ -111,6 +111,24 @@ final class Curriculum
     }
 
     /**
+     * Flat value=>label options restricted to one CBE stage. Used by the
+     * SaaS tenant forms so a Primary school can only create Primary classes,
+     * a Junior school only JSS classes, etc.
+     *
+     * @return array<string, string>
+     */
+    public static function optionsForStage(string $stage): array
+    {
+        $options = [];
+
+        foreach (self::levelsForStage($stage) as $level) {
+            $options[$level] = self::label($level);
+        }
+
+        return $options;
+    }
+
+    /**
      * Resolve a legacy 8-4-4 form year (1..4) to its CBE level key.
      */
     public static function fromLegacyFormYear(int|string|null $year): ?string

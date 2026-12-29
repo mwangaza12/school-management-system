@@ -26,7 +26,9 @@ class FormResource extends Resource
             ->schema([
                 Select::make('level')
                     ->label('Class Level (CBE)')
-                    ->options(Curriculum::options())
+                    ->options(fn () => \App\Support\TenantContext::current()
+                        ? Curriculum::optionsForStage(\App\Support\TenantContext::current()->stage)
+                        : Curriculum::options())
                     ->required()
                     ->native(false)
                     ->helperText('Competency Based Education levels: Pre-Primary, Primary (Grade 1-6), Junior (Grade 7-9) and Senior (Grade 10-12).'),

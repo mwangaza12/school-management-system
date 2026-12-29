@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Tenant resolution lives in TenantServiceProvider (auth events) and
+        // the BelongsToSchool global scope — nothing to do here.
     }
 }

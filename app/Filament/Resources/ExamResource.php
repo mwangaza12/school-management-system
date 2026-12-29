@@ -37,7 +37,9 @@ class ExamResource extends Resource
                 TextInput::make('exam_name'),
                 Select::make('class_level')
                 ->label('Class (CBE)')
-                ->options(Curriculum::options())
+                ->options(fn () => \App\Support\TenantContext::current()
+                    ? Curriculum::optionsForStage(\App\Support\TenantContext::current()->stage)
+                    : Curriculum::options())
                 ->required()
                 ->native(false),
                 Select::make('term')
