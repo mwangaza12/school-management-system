@@ -146,6 +146,7 @@ class SchoolResource extends Resource
     {
         return [
             'index' => Pages\ManageSchools::route('/'),
+            'reports' => Pages\SchoolReports::route('/reports'),
         ];
     }
 }

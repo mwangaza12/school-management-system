@@ -34,6 +34,32 @@ final class KenyanGradingSystem
         'C+' => 6, 'C' => 7, 'C-' => 8, 'D+' => 9, 'D' => 10,
     ];
 
+    /**
+     * CBC descriptive rubric bands used for Primary and Junior school
+     * report cards (Lower Primary / Upper Primary / JSS assessment levels).
+     */
+    private const RUBRIC_BANDS = [
+        [80, 100, 'Exceeding Expectation'],
+        [65, 79, 'Meeting Expectation'],
+        [50, 64, 'Approaching Expectation'],
+        [0, 49, 'Below Expectation'],
+    ];
+
+    public static function rubricBandFor(?float $marks): string
+    {
+        if ($marks === null) {
+            return '-';
+        }
+
+        foreach (self::RUBRIC_BANDS as [$lower, $upper, $band]) {
+            if ($marks >= $lower && $marks <= $upper) {
+                return $band;
+            }
+        }
+
+        return self::RUBRIC_BANDS[count(self::RUBRIC_BANDS) - 1][2];
+    }
+
     public static function gradeFor(?float $marks): string
     {
         if ($marks === null) {
